@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CaiRoma Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: warm, proud Italian trattoria; quick to read at the table on a phone
+IDEA: the tricolore itself; onboarding slides run green, white, red like the flag, then the menu
+PICTURE: hand-made food illustrations for every dish, a big pizza on the welcome screen
+COLOUR and TYPE: flag green #008c45, white, flag red #cd212a, ink #1d1d1b; DM Serif Display + Figtree
+LAYOUT: full-screen swipe onboarding, then one column of dish cards with sticky category tabs
+*/
+:root{color-scheme:light;--g:#008c45;--gd:#00602f;--r:#cd212a;--rd:#9e1820;--w:#ffffff;--paper:#f6f5f1;--ink:#1d1d1b;--mut:#66645e;--line:#e6e3dc}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:118px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+h1,h2,h3{font-family:'DM Serif Display',Georgia,serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
+.flag{display:flex;height:6px}.flag i{flex:1}.flag i:nth-child(1){background:var(--g)}.flag i:nth-child(2){background:#fff}.flag i:nth-child(3){background:var(--r)}
+
+/* ---------- onboarding ---------- */
+#intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--g);transition:background .4s}
+#intro.hide{display:none}
+.slides{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 28px 0;gap:18px}
+.slide .pic{width:min(72vw,340px,42vh);aspect-ratio:1}
+.slide .pic svg{width:100%;height:100%;filter:drop-shadow(0 18px 24px rgba(0,0,0,.25))}
+.slide h1{font-size:clamp(36px,10vw,52px)}
+.slide p{margin:0;max-width:32ch;font-size:17px;opacity:.9}
+.slide small{font-size:13px;letter-spacing:.02em;opacity:.8}
+.s1{color:#fff}.s2{color:var(--ink)}.s3{color:#fff}
+.logo{font-family:'DM Serif Display',serif;font-size:22px;letter-spacing:.02em}
+.logo b{font-weight:400;color:var(--r)}.s1 .logo b,.s3 .logo b{color:#fff;opacity:.75}
+.ctrl{display:flex;align-items:center;justify-content:space-between;padding:18px 24px calc(22px + env(safe-area-inset-bottom))}
+.dots{display:flex;gap:8px}.dots i{width:9px;height:9px;border-radius:5px;background:currentColor;opacity:.35;transition:all .3s}.dots i.on{opacity:1;width:24px}
+.skip{background:none;border:0;color:inherit;font-weight:600;min-height:44px;padding:0 6px;opacity:.85}
+.next{border:0;border-radius:28px;min-height:52px;padding:0 26px;font-weight:700;font-size:16px;background:#fff;color:var(--g);box-shadow:0 6px 16px rgba(0,0,0,.18)}
+#intro[data-i="1"]{background:#fff}#intro[data-i="1"] .ctrl{color:var(--ink)}#intro[data-i="1"] .next{background:var(--g);color:#fff}
+#intro[data-i="2"]{background:var(--r)}#intro[data-i="2"] .next{color:var(--r)}
+#intro .ctrl{color:#fff}
+.addr{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.4);border-radius:16px;padding:14px 18px;font-size:16px;line-height:1.4}
+.addr b{display:block;font-size:18px}
+
+/* ---------- menu ---------- */
+header.top{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:clamp(92px,18vw,130px);border-bottom:1px solid var(--line)}
+header.top>div{display:flex;align-items:center;justify-content:center;padding:0 8px}
+header.top .g{background:var(--g);color:#fff;font:400 clamp(20px,5.6vw,34px)/1 'DM Serif Display',serif}
+header.top .w{background:#fff}header.top .r{background:var(--r)}
+header.top h1{font-size:clamp(34px,9.5vw,56px);color:#111}
+header.top .about{background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.6);border-radius:22px;min-height:40px;padding:0 12px;font-weight:600;font-size:13px}
+nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.04)}
+nav .in{max-width:880px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 14px}
+nav .in::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;min-height:44px;padding:0 18px;display:flex;align-items:center;border-radius:22px;background:var(--paper)}
+nav a.on{background:var(--g);color:#fff}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+main{max-width:880px;margin:0 auto;padding:6px 16px 20px}
+.cat{padding-top:26px}
+.cat>h2{font-size:clamp(32px,8vw,42px);display:flex;align-items:center;gap:12px}
+.cat>h2:after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--g) 0 33%,var(--line) 33% 66%,var(--r) 66%)}
+.cat>.lead{margin:6px 0 4px;color:var(--mut);font-size:15px}
+.sub{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gd)}
+.sub.sea{color:#1b5e8a}.sub.meat{color:var(--rd)}
+.sub span{font-weight:500;letter-spacing:0;text-transform:none;color:var(--mut);font-size:14px}
+.grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{display:flex;gap:14px;background:#fff;border-radius:18px;padding:12px;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(29,29,27,.05);align-items:center}
+.card .ph{flex:none;width:104px;height:104px;border-radius:14px;background:radial-gradient(circle at 50% 45%,#fff 0 40%,#f1efe9 75%);display:grid;place-items:center}
+.card .ph svg{width:96px;height:96px}
+.card .tx{flex:1}
+.card h3{font-size:21px;margin-bottom:3px}
+.card p{margin:0;color:var(--mut);font-size:14.5px;line-height:1.4}
+.card .ft{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.price{font-weight:700;font-size:16px;color:var(--ink);white-space:nowrap}.price small{font-weight:500;font-size:12px;color:var(--mut);margin-left:2px}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;white-space:nowrap}
+.tag.chef{background:#fdecec;color:var(--rd)}.tag.new{background:var(--r);color:#fff}.tag.veg{background:#e5f4ec;color:var(--gd)}.tag.hot{background:#fff1e6;color:#b4480d}
+.card.photo{flex-direction:column;align-items:stretch;padding:0;overflow:hidden;gap:0}
+.card.photo .img{position:relative;aspect-ratio:4/3;background:#eee}
+.card.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.card.photo .price{position:absolute;right:12px;bottom:12px;background:#fff;border-radius:20px;padding:6px 12px;box-shadow:0 4px 12px rgba(0,0,0,.2);font-size:17px}
+.card.photo .tx{padding:14px 16px 16px}
+.card.photo h3{font-size:24px}
+.card.photo p{font-size:15px}
+@media(max-width:699px){.grid.has-photo{grid-template-columns:minmax(0,1fr)}}
+.drinks{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.drinks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dl{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(29,29,27,.05)}
+.dl h3{font-size:22px;margin-bottom:6px}
+.dl div{display:flex;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line)}.dl div:last-child{border:0}
+.dl div i{flex:1}
+footer{background:var(--ink);color:#dcdad3;text-align:center;padding:30px 20px 36px;margin-top:30px;font-size:15px}
+footer .logo{color:#fff;font-size:28px}
+footer p{margin:6px 0}
+@media(prefers-reduced-motion:reduce){#intro,.dots i{transition:none}}
+</style>
+</head>
+<body>
+
+<section id="intro" data-i="0" aria-label="Welcome">
+  <div class="slides" id="slides">
+    <div class="slide s1">
+      <div class="logo">Cai<b>Roma</b></div>
+      <div class="pic" id="heroPizza"></div>
+      <h1>Benvenuti a CaiRoma</h1>
+      <p>An Italian ristorante in the heart of Downtown Cairo.</p>
+    </div>
+    <div class="slide s2">
+      <div class="logo">Cai<b>Roma</b></div>
+      <div class="pic" id="heroPasta"></div>
+      <h1>Made the Italian way</h1>
+      <p>Pizza, pasta, risotto and the classic Italian desserts, all on one menu.</p>
+    </div>
+    <div class="slide s3">
+      <div class="logo">Cai<b>Roma</b></div>
+      <div class="pic" id="heroPin"></div>
+      <h1>Find us</h1>
+      <div class="addr"><b>19 Youssef El-Gendy</b>Downtown Cairo</div>
+      <small>All prices in EGP and subject to 14% VAT</small>
+    </div>
+  </div>
+  <div class="ctrl">
+    <button class="skip" id="skip">Skip</button>
+    <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+    <button class="next" id="next">Next</button>
+  </div>
+</section>
+
+<header class="top"><div class="g">CaiRoma</div><div class="w"><h1>Pizza</h1></div><div class="r"><button class="about" id="about">About us</button></div></header>
+<nav aria-label="Menu categories"><div class="in" id="tabs"></div></nav>
+<main id="menu"></main>
+<footer>
+  <div class="logo">CaiRoma</div>
+  <p>19 Youssef El-Gendy, Downtown Cairo</p>
+  <p>All prices in EGP and subject to 14% VAT</p>
+  
+</footer>
+<div class="flag"><i></i><i></i><i></i></div>
+
+<script>{
+const MENU=[
+ {id:'pizza',name:'Pizza',lead:'Choose from our cheese, seafood and meat pizzas.',groups:[
+  {t:'Cheese & veggie',c:'',n:'Our classics',items:[
+   ['Margherita',330,'Tomato sauce & mozzarella',['veg'],{k:'pizza',top:['mozz','basil']}],
+   ['Bufala',390,'Tomato sauce, fresh bufala, parmesan, basil & olive oil',['chef','veg'],{k:'pizza',top:['bufala','basil','parm']}],
+   ['Funghi',410,'Tomato sauce, mozzarella & fresh mushroom',['veg'],{k:'pizza',top:['mozz','mush']}],
+   ['Vegetariana',390,'Tomato sauce, mozzarella, peppers, zucchini & onion',['veg'],{k:'pizza',top:['mozz','pepper','zuc','onion']}]]},
+  {t:'Seafood',c:'sea',n:'From the sea',items:[
+   ['Gamberi',499,'Tomato sauce, mozzarella & shrimps',[],{k:'pizza',top:['mozz','shrimp']}],
+   ['Salmone',499,'Cream sauce, smoked salmon, stracciatella, arugula, parmesan & olive oil',['new'],{k:'pizza',sauce:'cream',top:['salmon','strac','rucola']}],
+   ['Tonno',440,'Tomato sauce, mozzarella & tuna',[],{k:'pizza',top:['mozz','tuna','onion']}],
+   ['Napoletana',550,'Tomato sauce, mozzarella, anchovies & arugula',[],{k:'pizza',top:['mozz','anch','rucola']}],
+   ['Frutti di Mare',560,'Tomato sauce, mozzarella & seafood',['chef'],{k:'pizza',top:['mozz','shrimp','calam','mussel']}]]},
+  {t:'Meat',c:'meat',n:'For meat lovers',items:[
+   ['Salsiccia',430,'Tomato sauce, mozzarella & dry aged sausage',['hot'],{k:'pizza',top:['mozz','sausage']}],
+   ['Salami',380,'Tomato sauce, mozzarella & salami',[],{k:'pizza',top:['mozz','salami']}]]}]},
+ {id:'pasta',name:'Pasta',lead:'Pasta and risotto.',groups:[{items:[
+   ['Frutti di Mare',590,'Fettuccine with mussels, shrimps & calamari in a creamy rosé sauce',[],{k:'pasta',s:'#e98a6c',top:['shrimp','mussel','calam']}],
+   ['Bolognese con Bufala',480,'Fettuccine with slow-cooked beef ragù, buffalo mozzarella & parmesan',[],{k:'pasta',s:'#b8402b',top:['ragu','bufala']}],
+   ['Pollo e Porcini',499,'Penne with grilled chicken & porcini mushrooms in a creamy white sauce',[],{k:'penne',s:'#f4e6c8',top:['chicken','mush']}],
+   ['Pasta al Salmone',499,'Penne in a creamy sauce with smoked salmon',[],{k:'penne',s:'#f6d9c4',top:['salmon']}],
+   ['Cacio e Pepe',420,'Spaghetti with Pecorino Romano & freshly ground black pepper',['veg'],{k:'pasta',s:'#f6ecd0',top:['pepperk','parm']}],
+   ['Lasagna',450,'Traditional Italian lasagna with beef ragù & béchamel',[],{k:'lasagna'}],
+   ['Risotto ai Porcini e Tartufo',575,'Creamy risotto with porcini mushrooms & black truffle',['veg'],{k:'risotto',s:'#efe2c2',top:['mush','truffle']}],
+   ['Risotto ai Frutti di Mare',590,'Creamy rosé risotto with shrimps, calamari & mussels',[],{k:'risotto',s:'#f2b9a0',top:['shrimp','calam','mussel']}]]}]},
+ {id:'starters',name:'Appetizers',lead:'Starters, salads and soups.',groups:[{items:[
+   ['Burrata Salad',475,'Fresh burrata with arugula, reduced balsamic glaze & sourdough bread',['veg'],{k:'burrata'}],
+   ['Bruschetta Classica',299,'Sourdough bread with olive oil, tomatoes & fresh buffalo mozzarella',['veg'],{k:'bruschetta'}],
+   ['CaiRoma Truffle Potatoes',299,'Crispy potatoes tossed with black truffle',['chef','veg'],{k:'potato'}],
+   ['Mozzarella Sticks',240,'Panko-breaded mozzarella sticks with marinara sauce',['veg'],{k:'sticks'}],
+   ['Fried Shrimps',550,'Crispy fried shrimps with marinara sauce',[],{k:'friedshrimp'}],
+   ['Parmigiana',380,'Baked eggplant layered with tomato sauce, mozzarella & parmesan',['veg'],{k:'parmigiana'}],
+   ['Zuppa di Gamberi',450,'Creamy shrimp soup with a smooth white sauce base',[],{k:'soup',s:'#f3d2b8',top:['shrimp']}],
+   ['Zuppa di Porcini',390,'Creamy porcini mushroom soup with a delicate white sauce',['veg'],{k:'soup',s:'#d9c3a0',top:['mush']}]]}]},
+ {id:'desserts',name:'Desserts',lead:'Dolci, the Italian way to finish.',groups:[{items:[
+   ['Tiramisu',230,'Layers of espresso-soaked ladyfingers & mascarpone cream',[],{k:'tiramisu'}],
+   ['Panna Cotta',250,'Creamy vanilla panna cotta with a sauce of the day',[],{k:'pannacotta'}],
+   ['Crème Caramel',230,'Classic baked caramel custard with a smooth caramel sauce',[],{k:'flan'}],
+   ['Calzone Nutella',450,'Oven-baked calzone filled with warm Nutella',[],{k:'calzone'}]]}]},
+];
+const DRINKS=[['Hot drinks',[['Espresso',125],['Macchiato',135],['Cappuccino',155],['Café Latte',170],['Nescafé',115],['Hot Chocolate',195],['Tea',110],['Ginger & Cinnamon',110],['Anise',110]]],
+ ['Cold drinks',[['Fresh Juice',155],['Soda',70],['Mineral Water',39],['San Pellegrino, small',155],['San Pellegrino, large',235],['Red Bull',125]]]];
+const TAGS={chef:"Chef's pick",new:'New',veg:'Vegetarian',hot:'Spicy'};
+
+/* ---------- illustrations ---------- */
+let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%2147483647;return h||1};
+const spots=(n,R)=>{const o=[];let t=0;while(o.length<n&&t<400){t++;const a=rnd()*6.283,r=Math.sqrt(rnd())*R,x=50+Math.cos(a)*r,y=50+Math.sin(a)*r;if(o.every(p=>(p[0]-x)**2+(p[1]-y)**2>70))o.push([x,y,rnd()*360])}return o};
+const T={
+ mozz:(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="6.5" ry="5" fill="#fff6dc" transform="rotate(${r} ${x} ${y})"/>`,
+ bufala:(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#fffdf6"/><circle cx="${x-2}" cy="${y-2}" r="2.5" fill="#fff"/>`,
+ strac:(x,y,r)=>`<path d="M${x-6} ${y} q3 -6 7 -3 q5 -3 5 3 q-1 5 -6 4 q-5 2 -6 -4z" fill="#fffaf0" transform="rotate(${r} ${x} ${y})"/>`,
+ basil:(x,y,r)=>`<path d="M${x} ${y-6} q6 4 0 12 q-6 -8 0 -12z" fill="#2f8f3a" transform="rotate(${r} ${x} ${y})"/><path d="M${x} ${y-5} v10" stroke="#1d6a28" stroke-width=".6" transform="rotate(${r} ${x} ${y})"/>`,
+ rucola:(x,y,r)=>`<path d="M${x-5} ${y} l2 -3 1 2 2 -3 1 2 2 -2 1 3 -2 1 1 2 -3 0 -1 2 -2 -1z" fill="#3c8d2f" transform="rotate(${r} ${x} ${y})"/>`,
+ parm:(x,y,r)=>`<rect x="${x-2}" y="${y-1}" width="4" height="2" rx=".5" fill="#f3e3a8" transform="rotate(${r} ${x} ${y})"/>`,
+ mush:(x,y,r)=>`<g transform="rotate(${r} ${x} ${y})"><path d="M${x-6} ${y} q0 -7 6 -7 q6 0 6 7z" fill="#c9a77c"/><rect x="${x-2}" y="${y-.5}" width="4" height="5" rx="1" fill="#e2c9a2"/></g>`,
+ pepper:(x,y,r)=>`<path d="M${x-6} ${y} q6 -6 12 0" fill="none" stroke="${rnd()>.5?'#2f9a3e':'#d83a2a'}" stroke-width="2.4" stroke-linecap="round" transform="rotate(${r} ${x} ${y})"/>`,
+ zuc:(x,y)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#d9e8a6" stroke="#3f7a2a" stroke-width="1.4"/>`,
+ onion:(x,y,r)=>`<path d="M${x-5} ${y+2} q5 -9 10 0" fill="none" stroke="#9b4a8c" stroke-width="1.1" transform="rotate(${r} ${x} ${y})"/>`,
+ shrimp:(x,y,r)=>`<g transform="rotate(${r} ${x} ${y})"><path d="M${x-5} ${y+3} a6 6 0 1 1 9 -4" fill="none" stroke="#f08a5d" stroke-width="3.4" stroke-linecap="round"/><path d="M${x-5} ${y+3} a6 6 0 1 1 9 -4" fill="none" stroke="#ffc8a8" stroke-width="1" stroke-dasharray="1.5 2"/></g>`,
+ salmon:(x,y,r)=>`<g transform="rotate(${r} ${x} ${y})"><rect x="${x-7}" y="${y-3.5}" width="14" height="7" rx="3" fill="#f39a7b"/><path d="M${x-4} ${y-3} l2 6 M${x} ${y-3} l2 6 M${x+4} ${y-3} l1 5" stroke="#ffd2bf" stroke-width=".8"/></g>`,
+ tuna:(x,y)=>`<circle cx="${x}" cy="${y}" r="3" fill="#b08a68"/><circle cx="${x+3}" cy="${y+2}" r="2" fill="#c49f7c"/>`,
+ anch:(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="1.6" fill="#6b5a50" transform="rotate(${r} ${x} ${y})"/>`,
+ calam:(x,y)=>`<circle cx="${x}" cy="${y}" r="3.8" fill="none" stroke="#fbf3e4" stroke-width="2"/>`,
+ mussel:(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="3.4" fill="#2c3550" transform="rotate(${r} ${x} ${y})"/><ellipse cx="${x}" cy="${y}" rx="3.5" ry="1.8" fill="#f0a35c" transform="rotate(${r} ${x} ${y})"/>`,
+ sausage:(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="#8a4a32"/><circle cx="${x-1.5}" cy="${y-1}" r=".9" fill="#d9a07c"/><circle cx="${x+1.8}" cy="${y+1.5}" r=".8" fill="#d9a07c"/>`,
+ salami:(x,y)=>`<circle cx="${x}" cy="${y}" r="6.2" fill="#b3262f"/><circle cx="${x}" cy="${y}" r="6.2" fill="none" stroke="#7d1a20" stroke-width=".8"/><circle cx="${x-2}" cy="${y-1}" r="1" fill="#f7d9cf"/><circle cx="${x+2}" cy="${y+2}" r=".9" fill="#f7d9cf"/><circle cx="${x+1.5}" cy="${y-2.5}" r=".7" fill="#f7d9cf"/>`,
+ chicken:(x,y,r)=>`<rect x="${x-5}" y="${y-3}" width="10" height="6" rx="2" fill="#e3b77c" transform="rotate(${r} ${x} ${y})"/><path d="M${x-3} ${y-3} l2 6 M${x+1} ${y-3} l2 6" stroke="#a8743c" stroke-width=".9" transform="rotate(${r} ${x} ${y})"/>`,
+ ragu:(x,y)=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#7b2e1c"/><circle cx="${x+3}" cy="${y+1}" r="2" fill="#94391f"/>`,
+ pepperk:(x,y)=>`<circle cx="${x}" cy="${y}" r=".9" fill="#2b2b2b"/>`,
+ truffle:(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="3.4" ry="2.2" fill="#3a2d25" transform="rotate(${r} ${x} ${y})"/>`,
+};
+const tops=(list,R,per)=>list.map(k=>spots(k==='pepperk'||k==='parm'?14:(per[k]||5),R).map(p=>T[k](...p.map(v=>+v.toFixed(1)))).join('')).join('');
+const plate=(inner,rim='#ffffff')=>`<circle cx="50" cy="53" r="47" fill="rgba(0,0,0,.08)"/><circle cx="50" cy="50" r="47" fill="${rim}"/><circle cx="50" cy="50" r="47" fill="none" stroke="#e7e2d8" stroke-width="1"/>${inner}`;
+const ART={
+ pizza:a=>`<circle cx="50" cy="53" r="46" fill="rgba(0,0,0,.1)"/><circle cx="50" cy="50" r="46" fill="#d99a4e"/><circle cx="50" cy="50" r="46" fill="none" stroke="#b97934" stroke-width="1.5"/>
+  ${[...Array(9)].map((_,i)=>{const a=i*0.7,x=50+Math.cos(a)*43,y=50+Math.sin(a)*43;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="#8f5a25" opacity=".55"/>`}).join('')}
+  <circle cx="50" cy="50" r="38" fill="${a.sauce==='cream'?'#f5e9cc':'#d2402b'}"/>
+  ${a.sauce==='cream'?'':`<circle cx="50" cy="50" r="38" fill="url(#chz)"/>`}
+  ${tops(a.top,31,{mozz:9,basil:5,bufala:5,mush:7,shrimp:6,salmon:6,strac:6,rucola:8,tuna:9,anch:6,calam:5,mussel:4,sausage:9,salami:8,pepper:7,zuc:6,onion:6})}
+  <path d="M50 4v92M10 27l80 46M10 73l80-46" stroke="#b97934" stroke-width=".6" opacity=".35"/>`,
+ pasta:a=>plate(`<circle cx="50" cy="50" r="33" fill="${a.s}" opacity=".35"/>${[...Array(16)].map(()=>{const x=26+rnd()*48,y=28+rnd()*44,r=rnd()*180;return `<path d="M${x.toFixed(1)} ${y.toFixed(1)} q6 -8 12 0 t12 0" fill="none" stroke="#f2cf7d" stroke-width="2.6" stroke-linecap="round" transform="rotate(${r.toFixed(0)} 50 50)"/>`}).join('')}<circle cx="50" cy="50" r="20" fill="${a.s}" opacity=".55"/>${tops(a.top,20,{shrimp:4,mussel:4,calam:4,ragu:7,bufala:3,mush:4,chicken:5,salmon:4})}`),
+ penne:a=>plate(`<circle cx="50" cy="50" r="33" fill="${a.s}"/>${spots(18,26).map(([x,y,r])=>`<g transform="rotate(${r.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"><rect x="${(x-6).toFixed(1)}" y="${(y-2.4).toFixed(1)}" width="12" height="4.8" rx="1" fill="#f0c463" transform="skewX(-20)"/></g>`).join('')}${tops(a.top,24,{chicken:5,mush:5,salmon:6})}`),
+ risotto:a=>plate(`<circle cx="50" cy="50" r="33" fill="${a.s}"/>${[...Array(80)].map(()=>{const t=rnd()*6.28,r=Math.sqrt(rnd())*30;return `<ellipse cx="${(50+Math.cos(t)*r).toFixed(1)}" cy="${(50+Math.sin(t)*r).toFixed(1)}" rx="1.6" ry=".8" fill="#fffaf0" opacity=".8" transform="rotate(${(rnd()*180).toFixed(0)} ${(50+Math.cos(t)*r).toFixed(1)} ${(50+Math.sin(t)*r).toFixed(1)})"/>`}).join('')}${tops(a.top,22,{mush:6,truffle:6,shrimp:4,calam:4,mussel:3})}`),
+ soup:a=>plate(`<circle cx="50" cy="50" r="30" fill="#efe9dc"/><circle cx="50" cy="50" r="26" fill="${a.s}"/><path d="M36 46 q14 -8 28 0" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>${tops(a.top,14,{shrimp:3,mush:4})}${T.basil(58,58,30)}`),
+ lasagna:()=>plate(`<g transform="rotate(-8 50 50)"><rect x="24" y="30" width="52" height="40" rx="3" fill="#c8402b"/>${[36,46,56].map(y=>`<rect x="24" y="${y}" width="52" height="5" fill="#f6e6bf"/>`).join('')}<path d="M24 32 q13 -6 26 0 t26 0 v-4 h-52z" fill="#e8b552"/>${T.basil(56,30,20)}</g>`),
+ burrata:()=>plate(`${spots(10,30).map(p=>T.rucola(...p)).join('')}<circle cx="50" cy="50" r="15" fill="#fffdf6"/><path d="M40 47 q10 -8 20 0" stroke="#efe6d2" stroke-width="2" fill="none"/><path d="M30 70 q20 8 40 -4" stroke="#4a1d14" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M28 30 q8 -6 16 -2" stroke="#4a1d14" stroke-width="1.5" fill="none" stroke-linecap="round"/>`),
+ bruschetta:()=>plate(`${[[32,46,-15],[58,40,10],[46,64,-5]].map(([x,y,r])=>`<g transform="rotate(${r} ${x} ${y})"><rect x="${x-13}" y="${y-9}" width="26" height="18" rx="7" fill="#dca45c"/><rect x="${x-11}" y="${y-7}" width="22" height="14" rx="6" fill="#f3d79c"/>${[[-5,-2],[2,-3],[6,2],[-2,3]].map(([a,b])=>`<rect x="${x+a-2}" y="${y+b-2}" width="4.5" height="4.5" rx="1" fill="#d83a2a"/>`).join('')}<circle cx="${x}" cy="${y}" r="2.6" fill="#fffdf6"/></g>`).join('')}${T.basil(66,60,40)}`),
+ potato:()=>plate(`${spots(14,26).map(([x,y,r])=>`<rect x="${(x-7).toFixed(1)}" y="${(y-3.5).toFixed(1)}" width="14" height="7" rx="3" fill="#e9b04a" stroke="#c98a26" stroke-width=".8" transform="rotate(${r.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`).join('')}${spots(12,24).map(p=>T.truffle(p[0],p[1],p[2]).replace(/rx="3.4" ry="2.2"/,'rx="1.4" ry="1"')).join('')}`),
+ sticks:()=>plate(`${[[-20,38],[-10,48],[0,58],[10,44]].map(([r,y],i)=>`<g transform="rotate(${r} 50 50)"><rect x="${24+i*3}" y="${y-4}" width="38" height="9" rx="4.5" fill="#d28b34"/><rect x="${24+i*3}" y="${y-4}" width="38" height="9" rx="4.5" fill="url(#crumb)"/></g>`).join('')}<circle cx="70" cy="70" r="10" fill="#fff"/><circle cx="70" cy="70" r="8" fill="#c8302a"/>`),
+ friedshrimp:()=>plate(`${spots(6,22).map(([x,y,r])=>`<g transform="rotate(${r.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"><path d="M${(x-6).toFixed(1)} ${(y+4).toFixed(1)} a8 8 0 1 1 12 -5" fill="none" stroke="#d6912f" stroke-width="6" stroke-linecap="round"/><path d="M${(x+6).toFixed(1)} ${(y-1).toFixed(1)} l4 -3 l0 5z" fill="#ef7b4b"/></g>`).join('')}<circle cx="72" cy="70" r="9" fill="#fff"/><circle cx="72" cy="70" r="7" fill="#c8302a"/>`),
+ parmigiana:()=>plate(`<rect x="22" y="26" width="56" height="48" rx="8" fill="#fff" stroke="#e1dbcf"/><rect x="26" y="30" width="48" height="40" rx="6" fill="#c8402b"/>${spots(6,14).map(([x,y])=>`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="8" ry="5" fill="#5b3a5c" opacity=".85"/>`).join('')}${spots(7,16).map(p=>T.mozz(...p)).join('')}${T.basil(58,44,20)}`),
+ tiramisu:()=>plate(`<g transform="rotate(-6 50 50)"><rect x="28" y="30" width="44" height="40" rx="3" fill="#f3e6cf"/>${[38,50,62].map(y=>`<rect x="28" y="${y}" width="44" height="4" fill="#8a5a3b"/>`).join('')}<rect x="28" y="30" width="44" height="6" fill="#6b3f26"/></g>`),
+ pannacotta:()=>plate(`<ellipse cx="50" cy="56" rx="24" ry="8" fill="#b4202c" opacity=".85"/><path d="M34 56 q0 -26 16 -26 q16 0 16 26z" fill="#fbf5e6"/><path d="M38 34 q12 -8 24 0 q-3 10 -12 10 q-9 0 -12 -10z" fill="#c62a36"/><circle cx="56" cy="32" r="3" fill="#a31a26"/>${T.basil(64,30,30)}`),
+ flan:()=>plate(`<ellipse cx="50" cy="58" rx="27" ry="9" fill="#b6651f" opacity=".7"/><path d="M30 58 l5 -22 h30 l5 22z" fill="#f6d792"/><ellipse cx="50" cy="36" rx="15" ry="4" fill="#b6651f"/><path d="M36 38 q-2 10 -1 16 M64 38 q2 8 1 14" stroke="#b6651f" stroke-width="2" fill="none"/>`),
+ calzone:()=>plate(`<path d="M18 58 a32 30 0 0 1 64 0z" fill="#d99a4e" stroke="#b97934" stroke-width="1.5"/><path d="M18 58 q32 8 64 0" stroke="#b97934" stroke-width="2.5" fill="none"/>${[30,42,54,66].map(x=>`<circle cx="${x}" cy="${44-Math.abs(x-48)/4}" r="1.3" fill="#8f5a25" opacity=".5"/>`).join('')}<path d="M44 62 q6 10 12 0" fill="#4a2414"/>${[...Array(10)].map((_,i)=>`<circle cx="${30+i*4.5}" cy="${30+(i%3)*2}" r=".9" fill="#fff"/>`).join('')}`),
+};
+const DEFS=`<defs><radialGradient id="chz" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset=".7" stop-color="#ffd27a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient><pattern id="crumb" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#f0c27a"/><circle cx="3" cy="3" r=".6" fill="#a8641f"/></pattern></defs>`;
+const draw=(name,a)=>{seed=hash(name);return `<svg viewBox="0 0 100 100" aria-hidden="true">${ART[a.k](a)}</svg>`};
+
+/* ---------- render ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PH={};['Margherita','Bufala','Funghi','Vegetariana','Gamberi','Salmone','Tonno','Napoletana','Frutti di Mare','Salsiccia','Salami'].forEach(n=>PH['pizza:'+n]=n);['Tiramisu','Calzone Nutella'].forEach(n=>PH['desserts:'+n]=n);
+const slug=n=>n.toLowerCase().replace(/ /g,'-');
+const pcard=([n,p,d,tags],f)=>`<article class="card photo"><div class="img"><img src="photos/${slug(f)}.webp" alt="${esc(n)}" loading="lazy" width="480" height="360"><span class="price">${p}<small>EGP</small></span></div><div class="tx"><h3>${esc(n)}</h3><p>${esc(d)}</p>${tags.length?`<div class="ft">${tags.map(t=>`<span class="tag ${t}">${TAGS[t]}</span>`).join('')}</div>`:''}</div></article>`;
+const card=(it,cid)=>PH[cid+':'+it[0]]?pcard(it,PH[cid+':'+it[0]]):rcard(it);
+const rcard=([n,p,d,tags,a])=>`<article class="card"><div class="ph">${draw(n,a)}</div><div class="tx"><h3>${esc(n)}</h3><p>${esc(d)}</p><div class="ft"><span class="price">${p}<small>EGP</small></span>${tags.map(t=>`<span class="tag ${t}">${TAGS[t]}</span>`).join('')}</div></div></article>`;
+const cats=[...MENU.map(c=>({id:c.id,name:c.name})),{id:'drinks',name:'Drinks'}];
+document.getElementById('tabs').innerHTML=cats.map(c=>`<a href="#${c.id}" data-s="${c.id}">${c.name}</a>`).join('');
+document.getElementById('menu').innerHTML=MENU.map(c=>`<section class="cat" id="${c.id}"><h2>${c.name}</h2><p class="lead">${c.lead}</p>${c.groups.map(g=>(g.t?`<div class="sub ${g.c}">${g.t} <span>· ${g.n}</span></div>`:'<div style="height:12px"></div>')+`<div class="grid">${g.items.map(it=>card(it,c.id)).join('')}</div>`).join('')}</section>`).join('')
+ +`<section class="cat" id="drinks"><h2>Drinks</h2><p class="lead">Hot and cold.</p><div style="height:12px"></div><div class="drinks">${DRINKS.map(([t,l])=>`<div class="dl"><h3>${t}</h3>${l.map(([n,p])=>`<div><span>${esc(n)}</span><i></i><span class="price">${p}<small>EGP</small></span></div>`).join('')}</div>`).join('')}</div></section>`;
+document.querySelector('#menu').insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute">${DEFS}</svg>`);
+
+/* hero art */
+const big=(name,a)=>draw(name,a).replace('<svg ','<svg ');
+document.getElementById('heroPizza').innerHTML='<img src="photos/napoletana.webp" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;border:6px solid #fff;box-shadow:0 18px 30px rgba(0,0,0,.3)">';
+document.getElementById('heroPasta').innerHTML=big('heropasta',{k:'pasta',s:'#c8402b',top:['ragu','bufala']});
+document.getElementById('heroPin').innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="88" rx="22" ry="5" fill="rgba(0,0,0,.18)"/><path d="M50 86 C30 60 22 50 22 36 a28 28 0 0 1 56 0 c0 14 -8 24 -28 50z" fill="#fff"/><circle cx="50" cy="36" r="17" fill="#008c45"/><rect x="38.7" y="26" width="7.6" height="20" fill="#008c45"/><rect x="46.2" y="26" width="7.6" height="20" fill="#fff"/><rect x="53.7" y="26" width="7.6" height="20" fill="#cd212a"/><circle cx="50" cy="36" r="17" fill="none" stroke="#fff" stroke-width="3"/></svg>`;
+
+
+/* onboarding */
+const intro=document.getElementById('intro'),sl=document.getElementById('slides'),dots=[...document.querySelectorAll('#dots i')],nx=document.getElementById('next');
+let idx=0;
+const close=()=>{intro.classList.add('hide');document.body.style.overflow='';try{localStorage.setItem('cr_seen','1')}catch(e){}};
+const open=()=>{intro.classList.remove('hide');document.body.style.overflow='hidden';sl.scrollTo({left:0});upd(0)};
+const upd=i=>{idx=i;intro.dataset.i=i;dots.forEach((d,j)=>d.classList.toggle('on',j===i));nx.textContent=i===2?'See the menu':'Next'};
+sl.addEventListener('scroll',()=>{const i=Math.round(sl.scrollLeft/sl.clientWidth);if(i!==idx)upd(i)},{passive:true});
+nx.addEventListener('click',()=>{if(idx>=2)close();else sl.scrollTo({left:(idx+1)*sl.clientWidth,behavior:'smooth'})});
+document.getElementById('skip').addEventListener('click',close);
+document.getElementById('about').addEventListener('click',open);
+document.addEventListener('keydown',e=>{if(intro.classList.contains('hide'))return;if(e.key==='ArrowRight')nx.click();if(e.key==='ArrowLeft'&&idx>0)sl.scrollTo({left:(idx-1)*sl.clientWidth,behavior:'smooth'});if(e.key==='Escape')close()});
+let seen=false;try{seen=localStorage.getItem('cr_seen')==='1'}catch(e){}
+if(seen)intro.classList.add('hide');else document.body.style.overflow='hidden';
+
+/* active tab */
+const links=[...document.querySelectorAll('nav a')],bar=document.getElementById('tabs');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;links.forEach(a=>{const on=a.dataset.s===e.target.id;a.classList.toggle('on',on);if(on)bar.scrollTo({left:a.offsetLeft-bar.clientWidth/2+a.clientWidth/2,behavior:'smooth'})})}),{rootMargin:'-120px 0px -60% 0px'});
+document.querySelectorAll('.cat').forEach(s=>io.observe(s));
+}</script>
+</body>
+</html>
